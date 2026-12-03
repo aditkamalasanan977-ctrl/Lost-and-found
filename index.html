@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FindIt — Campus Lost & Found</title>
+<style>
+:root{--ink:#18212f;--muted:#667085;--line:#e7eaf0;--paper:#fff;--soft:#f6f7f9;--accent:#1f2937;--accent2:#475467;--green:#18794e;--amber:#9a6700;--red:#b42318}
+*{box-sizing:border-box}body{margin:0;background:var(--soft);color:var(--ink);font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{max-width:1120px;margin:auto;padding:15px 22px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{font-size:21px;font-weight:800;letter-spacing:-.7px}.brand span{font-weight:400;color:var(--muted)}
+.nav-actions{display:flex;gap:9px;align-items:center}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);padding:9px 14px;border-radius:9px;font-weight:650}
+.btn.primary{background:var(--ink);border-color:var(--ink);color:white}.btn:hover{filter:brightness(.96)}
+main{max-width:1120px;margin:34px auto;padding:0 22px}
+.hero{display:flex;justify-content:space-between;align-items:flex-end;gap:24px;margin-bottom:25px}
+.eyebrow{text-transform:uppercase;letter-spacing:1.5px;color:var(--muted);font-size:11px;font-weight:800}
+h1{font-size:clamp(29px,5vw,42px);letter-spacing:-1.5px;line-height:1.1;margin:8px 0 10px}
+.hero p{color:var(--muted);margin:0;max-width:600px}
+.stats{display:flex;gap:10px;flex-wrap:wrap;margin:22px 0}
+.stat{background:white;border:1px solid var(--line);border-radius:12px;padding:13px 17px;min-width:125px}
+.stat strong{display:block;font-size:22px}.stat span{color:var(--muted);font-size:12px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:12px;border-radius:13px;margin:20px 0}
+.field{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:white;color:var(--ink);min-width:0}
+.search{flex:1;min-width:190px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px}
+.card{background:#fff;border:1px solid var(--line);border-radius:13px;overflow:hidden;display:flex;flex-direction:column}
+.card-top{height:112px;background:#eef0f3;display:flex;align-items:center;justify-content:center;font-size:42px;position:relative}
+.tag{position:absolute;top:12px;left:12px;background:#fff;border:1px solid var(--line);border-radius:20px;padding:4px 9px;font-size:11px;font-weight:750}
+.card-body{padding:15px;display:flex;flex-direction:column;gap:7px;flex:1}
+.card h3{font-size:16px;margin:0}.muted{color:var(--muted);font-size:13px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin-top:2px}
+.card .btn{margin-top:8px;width:100%}
+.empty{grid-column:1/-1;text-align:center;background:white;border:1px dashed #cfd4dc;border-radius:13px;padding:45px 20px;color:var(--muted)}
+footer{max-width:1120px;margin:45px auto 25px;padding:0 22px;color:var(--muted);font-size:12px;text-align:center}
+.modal-backdrop{position:fixed;inset:0;background:#10182888;display:none;align-items:center;justify-content:center;padding:18px;z-index:10}
+.modal-backdrop.open{display:flex}.modal{background:white;border-radius:15px;width:min(540px,100%);max-height:90vh;overflow:auto;padding:22px;box-shadow:0 20px 60px #0002}
+.modal-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.modal h2{font-size:21px;margin:0}
+.close{border:0;background:var(--soft);border-radius:8px;width:34px;height:34px;font-size:20px}
+form{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-group{display:flex;flex-direction:column;gap:5px}.form-group.full{grid-column:1/-1}
+label{font-size:12px;font-weight:750;color:#475467}input,select,textarea{width:100%}textarea{min-height:80px;resize:vertical}
+.form-actions{grid-column:1/-1;display:flex;justify-content:flex-end;gap:8px;margin-top:5px}
+.notice{font-size:12px;color:var(--muted);background:var(--soft);padding:10px;border-radius:8px;margin:10px 0}
+.admin-list{display:grid;gap:9px}.admin-row{border:1px solid var(--line);border-radius:9px;padding:11px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.status{font-size:11px;font-weight:750;padding:4px 8px;border-radius:20px;background:#f2f4f7}
+@media(max-width:800px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.hero{align-items:flex-start;flex-direction:column}}
+@media(max-width:560px){.nav{padding:12px 15px}.nav-actions .btn{padding:8px 10px;font-size:12px}main{margin:24px auto;padding:0 15px}.grid{grid-template-columns:1fr}.stats{display:grid;grid-template-columns:repeat(3,1fr)}.stat{min-width:0;padding:10px}.stat strong{font-size:18px}form{grid-template-columns:1fr}.form-group.full,.form-actions{grid-column:1}.hero .btn{width:100%}}
+</style>
+</head>
+<body>
+<header><div class="nav">
+  <div class="brand">FindIt<span> / campus</span></div>
+  <div class="nav-actions">
+    <button class="btn" onclick="openAdmin()">Admin</button>
+    <button class="btn primary" onclick="openReport()">+ Report an item</button>
+  </div>
+</div></header>
+<main>
+  <section class="hero">
+    <div><div class="eyebrow">Campus community portal</div><h1>Lost something?<br>Let's find it.</h1><p>A simple place for students to report lost belongings, share found items, and help return them to their owners.</p></div>
+    <button class="btn primary" onclick="openReport()">+ Create a report</button>
+  </section>
+  <section class="stats" aria-label="Report summary">
+    <div class="stat"><strong id="totalCount">0</strong><span>Total reports</span></div>
+    <div class="stat"><strong id="lostCount">0</strong><span>Lost items</span></div>
+    <div class="stat"><strong id="foundCount">0</strong><span>Found items</span></div>
+  </section>
+  <section class="toolbar">
+    <input class="field search" id="search" placeholder="Search item, description or location…">
+    <select class="field" id="typeFilter"><option value="all">All reports</option><option value="Lost">Lost items</option><option value="Found">Found items</option></select>
+    <select class="field" id="categoryFilter"><option value="all">All categories</option><option>Electronics</option><option>Documents</option><option>Accessories</option><option>Books & notes</option><option>Clothing</option><option>Other</option></select>
+  </section>
+  <div class="grid" id="itemsGrid"></div>
+</main>
+<footer>FindIt — Campus Lost & Found · Please verify ownership before returning an item.</footer>
+
+<div class="modal-backdrop" id="reportModal" onclick="backdropClose(event,'reportModal')">
+ <div class="modal"><div class="modal-head"><h2>Report an item</h2><button class="close" onclick="closeModal('reportModal')">×</button></div>
+  <form id="reportForm">
+   <div class="form-group"><label for="reportType">Report type *</label><select id="reportType" required><option>Lost</option><option>Found</option></select></div>
+   <div class="form-group"><label for="category">Category *</label><select id="category" required><option>Electronics</option><option>Documents</option><option>Accessories</option><option>Books & notes</option><option>Clothing</option><option>Other</option></select></div>
+   <div class="form-group full"><label for="itemName">Item name *</label><input id="itemName" required maxlength="60" placeholder="e.g. Black water bottle"></div>
+   <div class="form-group"><label for="itemDate">Date *</label><input id="itemDate" type="date" required></div>
+   <div class="form-group"><label for="itemLocation">Location *</label><input id="itemLocation" required maxlength="80" placeholder="e.g. College library"></div>
+   <div class="form-group full"><label for="description">Description *</label><textarea id="description" required maxlength="400" placeholder="Add identifying details. Avoid sharing sensitive personal information."></textarea></div>
+   <div class="form-group"><label for="contact">Contact email *</label><input id="contact" type="email" required placeholder="you@example.com"></div>
+   <div class="form-group full"><label for="itemImage">Item photo (optional)</label><input class="field" id="itemImage" type="file" accept="image/png,image/jpeg,image/webp"></div>
+   <div class="form-actions"><button type="button" class="btn" onclick="closeModal('reportModal')">Cancel</button><button class="btn primary" type="submit">Publish report</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="claimModal" onclick="backdropClose(event,'claimModal')">
+ <div class="modal"><div class="modal-head"><h2>Contact about this item</h2><button class="close" onclick="closeModal('claimModal')">×</button></div>
+  <p class="muted" id="claimItemText"></p>
+  <form id="claimForm">
+   <input type="hidden" id="claimItemId">
+   <div class="form-group full"><label for="claimName">Your name *</label><input id="claimName" required maxlength="60"></div>
+   <div class="form-group full"><label for="claimEmail">Your email *</label><input id="claimEmail" type="email" required></div>
+   <div class="form-group full"><label for="claimMessage">Message *</label><textarea id="claimMessage" required placeholder="Describe why you believe this item belongs to you, or how the owner can identify it."></textarea></div>
+   <div class="form-actions"><button type="button" class="btn" onclick="closeModal('claimModal')">Cancel</button><button class="btn primary" type="submit">Submit request</button></div>
+  </form>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="authModal" onclick="backdropClose(event,'authModal')">
+ <div class="modal"><div class="modal-head"><h2 id="authTitle">Sign in to FindIt</h2><button class="close" onclick="closeModal('authModal')">×</button></div>
+  <form id="authForm">
+   <div class="form-group full" id="authNameGroup" style="display:none"><label for="authName">Full name *</label><input id="authName" maxlength="80" autocomplete="name"></div>
+   <div class="form-group full"><label for="authEmail">Email *</label><input id="authEmail" type="email" required autocomplete="email"></div>
+   <div class="form-group full"><label for="authPassword">Password *</label><input id="authPassword" type="password" required minlength="6" autocomplete="current-password"></div>
+   <div class="form-actions"><button type="button" class="btn" id="authSwitch">Create account</button><button class="btn primary" type="submit" id="authSubmit">Sign in</button></div>
+  </form>
+  <p class="notice" id="authNotice">Use your college email address. You may need to confirm your email before signing in.</p>
+ </div>
+</div>
+
+<div class="modal-backdrop" id="adminModal" onclick="backdropClose(event,'adminModal')">
+ <div class="modal"><div class="modal-head"><h2>Admin dashboard</h2><button class="close" onclick="closeModal('adminModal')">×</button></div>
+  <div class="notice">Manage reports and review claim/contact requests. Admin access is controlled by your Supabase profile role.</div>
+  <h3>Reports</h3><div class="admin-list" id="adminList"></div>
+  <h3 style="margin-top:20px">Claim requests</h3><div class="admin-list" id="claimsList"></div>
+ </div>
+</div>
+<script type="module">
+import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+// 1) Replace these two values with your Supabase project credentials.
+const SUPABASE_URL = "YOUR_SUPABASE_URL";
+const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && !SUPABASE_ANON_KEY.includes("YOUR_");
+const supabase = configured ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+let currentUser = null;
+let isAdmin = false;
+let items = [];
+let authMode = "login";
+let selectedClaimItem = null;
+const icons={Electronics:"🎧",Documents:"🪪",Accessories:"🎒","Books & notes":"📚",Clothing:"🧥",Other:"📦"};
+
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function dateText(d){if(!d)return "";return new Date(d+"T00:00:00").toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"})}
+function notify(message){alert(message)}
+function ensureConfigured(){if(!configured){notify("Connect your Supabase project first. Follow the README setup steps and add your Project URL and anon key in index.html.");return false}return true}
+function openModal(id){document.getElementById(id).classList.add("open")}
+function closeModal(id){document.getElementById(id).classList.remove("open")}
+function backdropClose(e,id){if(e.target.id===id)closeModal(id)}
+function setBusy(form,busy){const button=form.querySelector('button[type="submit"]');if(button){button.disabled=busy;button.textContent=busy?"Please wait…":(form.id==="reportForm"?"Publish report":form.id==="claimForm"?"Submit request":authMode==="signup"?"Create account":"Sign in")}}
+
+async function refreshSession(){
+ if(!ensureConfigured()) { renderItems(); return; }
+ const {data:{session}}=await supabase.auth.getSession();
+ currentUser=session?.user||null; isAdmin=false;
+ if(currentUser){const {data:profile}=await supabase.from("profiles").select("role").eq("id",currentUser.id).maybeSingle();isAdmin=profile?.role==="admin";}
+ updateNav(); await loadItems();
+}
+function updateNav(){
+ const actions=document.querySelector(".nav-actions");
+ actions.innerHTML=currentUser?`<span class="muted" style="max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(currentUser.email)}</span>${isAdmin?'<button class="btn" id="adminButton">Admin</button>':''}<button class="btn" id="logoutButton">Sign out</button><button class="btn primary" id="reportButton">+ Report an item</button>`:`<button class="btn" id="loginButton">Sign in</button><button class="btn primary" id="reportButton">+ Report an item</button>`;
+ document.getElementById("reportButton").addEventListener("click",openReport);
+ document.getElementById("loginButton")?.addEventListener("click",()=>showAuth("login"));
+ document.getElementById("logoutButton")?.addEventListener("click",async()=>{await supabase.auth.signOut();currentUser=null;isAdmin=false;updateNav();await loadItems();});
+ document.getElementById("adminButton")?.addEventListener("click",openAdmin);
+}
+async function loadItems(){
+ if(!configured){items=[];renderItems();return;}
+ const {data,error}=await supabase.from("items").select("id,type,category,name,date,location,description,image_path,status,created_at,user_id").order("created_at",{ascending:false});
+ if(error){console.error(error);notify("Could not load reports: "+error.message);items=[];}else items=(data||[]).map(x=>({...x,image_url:x.image_path?supabase.storage.from("item-photos").getPublicUrl(x.image_path).data.publicUrl:null}));
+ renderItems();
+}
+function renderItems(){
+ const q=document.getElementById("search").value.toLowerCase(),t=document.getElementById("typeFilter").value,c=document.getElementById("categoryFilter").value;
+ const shown=items.filter(x=>(t==="all"||x.type===t)&&(c==="all"||x.category===c)&&[x.name,x.description,x.location,x.category].join(" ").toLowerCase().includes(q));
+ document.getElementById("totalCount").textContent=items.length;
+ document.getElementById("lostCount").textContent=items.filter(x=>x.type==="Lost").length;
+ document.getElementById("foundCount").textContent=items.filter(x=>x.type==="Found").length;
+ const grid=document.getElementById("itemsGrid");
+ if(!shown.length){grid.innerHTML='<div class="empty"><div style="font-size:30px;margin-bottom:8px">⌕</div><strong>No matching reports</strong><br><span class="muted">Try another search or create a new report.</span></div>';return;}
+ grid.innerHTML=shown.map(x=>`<article class="card"><div class="card-top">${x.image_url?`<img src="${esc(x.image_url)}" alt="${esc(x.name)}" style="width:100%;height:100%;object-fit:cover">`:(icons[x.category]||"📦")}<span class="tag">${esc(x.type)} · ${esc(x.category)}</span></div><div class="card-body"><h3>${esc(x.name)}</h3><div class="muted">${esc(x.description)}</div><div class="meta"><span>⌖ ${esc(x.location)}</span><span>▦ ${dateText(x.date)}</span><span>${esc(x.status||"Open")}</span></div><button class="btn" data-claim="${x.id}">${x.type==="Found"?"I think this is mine":"I may have found this"}</button></div></article>`).join("");
+ grid.querySelectorAll("[data-claim]").forEach(b=>b.addEventListener("click",()=>openClaim(b.dataset.claim)));
+}
+async function openReport(){if(!ensureConfigured())return;if(!currentUser){showAuth("login");notify("Please sign in before reporting an item.");return;}document.getElementById("itemDate").value=new Date().toISOString().slice(0,10);openModal("reportModal");}
+async function uploadImage(file){if(!file)return null;if(file.size>5*1024*1024)throw new Error("Image must be smaller than 5 MB.");if(!["image/jpeg","image/png","image/webp"].includes(file.type))throw new Error("Use a JPG, PNG or WebP image.");const ext=file.name.split(".").pop().toLowerCase();const path=`${currentUser.id}/${crypto.randomUUID()}.${ext}`;const {error}=await supabase.storage.from("item-photos").upload(path,file,{upsert:false,contentType:file.type});if(error)throw error;return path;}
+document.getElementById("reportForm").addEventListener("submit",async e=>{
+ e.preventDefault();if(!ensureConfigured()||!currentUser){notify("Please sign in first.");return;}const form=e.currentTarget;setBusy(form,true);
+ try{const file=document.getElementById("itemImage").files[0];const image_path=await uploadImage(file);const payload={user_id:currentUser.id,type:document.getElementById("reportType").value,category:document.getElementById("category").value,name:document.getElementById("itemName").value.trim(),date:document.getElementById("itemDate").value,location:document.getElementById("itemLocation").value.trim(),description:document.getElementById("description").value.trim(),image_path};const {error}=await supabase.from("items").insert(payload);if(error)throw error;form.reset();closeModal("reportModal");await loadItems();notify("Your report has been published!");}catch(err){console.error(err);notify("Could not publish report: "+err.message);}finally{setBusy(form,false);}
+});
+async function openClaim(id){if(!ensureConfigured())return;if(!currentUser){showAuth("login");notify("Please sign in to submit a claim/contact request.");return;}const x=items.find(a=>String(a.id)===String(id));if(!x)return;if(x.user_id===currentUser.id){notify("You cannot submit a request on your own report.");return;}selectedClaimItem=x;document.getElementById("claimItemId").value=x.id;document.getElementById("claimItemText").textContent="Your request is about: "+x.name+" ("+x.type.toLowerCase()+"). The report owner and admins can review your request.";document.getElementById("claimName").value=currentUser.user_metadata?.full_name||"";document.getElementById("claimEmail").value=currentUser.email||"";openModal("claimModal");}
+document.getElementById("claimForm").addEventListener("submit",async e=>{e.preventDefault();if(!currentUser||!selectedClaimItem)return;const form=e.currentTarget;setBusy(form,true);try{const {error}=await supabase.from("claims").insert({item_id:selectedClaimItem.id,claimant_id:currentUser.id,claimant_name:document.getElementById("claimName").value.trim(),claimant_email:document.getElementById("claimEmail").value.trim(),message:document.getElementById("claimMessage").value.trim()});if(error)throw error;form.reset();closeModal("claimModal");notify("Your request was submitted. The report owner can review it in FindIt.");}catch(err){notify("Could not submit request: "+err.message);}finally{setBusy(form,false);}});
+function showAuth(mode){authMode=mode;const signup=mode==="signup";document.getElementById("authTitle").textContent=signup?"Create your FindIt account":"Sign in to FindIt";document.getElementById("authNameGroup").style.display=signup?"flex":"none";document.getElementById("authName").required=signup;document.getElementById("authSubmit").textContent=signup?"Create account":"Sign in";document.getElementById("authSwitch").textContent=signup?"I already have an account":"Create account";document.getElementById("authNotice").textContent=signup?"Use your college email. Confirm your email if confirmation is enabled in Supabase.":"Sign in with your registered email and password.";openModal("authModal");}
+document.getElementById("authSwitch").addEventListener("click",()=>showAuth(authMode==="login"?"signup":"login"));
+document.getElementById("authForm").addEventListener("submit",async e=>{e.preventDefault();if(!ensureConfigured())return;const form=e.currentTarget;setBusy(form,true);const email=document.getElementById("authEmail").value.trim(),password=document.getElementById("authPassword").value;try{let result;if(authMode==="signup"){const full_name=document.getElementById("authName").value.trim();result=await supabase.auth.signUp({email,password,options:{data:{full_name}}});}else{result=await supabase.auth.signInWithPassword({email,password});}if(result.error)throw result.error;if(authMode==="signup"&&!result.data.session){closeModal("authModal");notify("Account created. Check your email to confirm it, then sign in.");}else{closeModal("authModal");await refreshSession();notify("You are signed in.");}}catch(err){notify("Authentication failed: "+err.message);}finally{setBusy(form,false);}});
+async function openAdmin(){if(!currentUser||!isAdmin){notify("Admin access only.");return;}await renderAdmin();openModal("adminModal");}
+async function renderAdmin(){
+ const list=document.getElementById("adminList");list.innerHTML="<p class='muted'>Loading reports…</p>";
+ const {data:rows,error}=await supabase.from("items").select("id,type,name,location,date,status").order("created_at",{ascending:false});
+ if(error){list.textContent=error.message;return;}list.innerHTML=rows.length?rows.map(x=>`<div class="admin-row"><div><strong>${esc(x.name)}</strong><div class="muted">${esc(x.type)} · ${esc(x.location)} · ${dateText(x.date)}</div><div class="muted">Status: ${esc(x.status)}</div></div><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><select class="field" data-status="${x.id}"><option ${x.status==="Open"?"selected":""}>Open</option><option ${x.status==="Returned"?"selected":""}>Returned</option><option ${x.status==="Closed"?"selected":""}>Closed</option></select><button class="btn" data-delete="${x.id}">Delete</button></div></div>`).join(""):'<p class="muted">No reports yet.</p>';
+ list.querySelectorAll("[data-status]").forEach(el=>el.addEventListener("change",async()=>{const {error}=await supabase.from("items").update({status:el.value}).eq("id",el.dataset.status);if(error)notify(error.message);else{await loadItems();}}));
+ list.querySelectorAll("[data-delete]").forEach(el=>el.addEventListener("click",async()=>{if(!confirm("Delete this report?"))return;const {error}=await supabase.from("items").delete().eq("id",el.dataset.delete);if(error)notify(error.message);else{await loadItems();await renderAdmin();}}));
+ const claims=document.getElementById("claimsList");claims.innerHTML="<p class='muted'>Loading requests…</p>";
+ const {data:requests,error:claimError}=await supabase.from("claims").select("id,item_id,claimant_name,claimant_email,message,status,created_at,items(name)").order("created_at",{ascending:false});
+ if(claimError){claims.textContent=claimError.message;return;}claims.innerHTML=requests.length?requests.map(c=>`<div class="admin-row"><div><strong>${esc(c.claimant_name)} · ${esc(c.items?.name||"Item")}</strong><div class="muted">${esc(c.claimant_email)}</div><div class="muted">${esc(c.message)}</div></div><select class="field" data-claim-status="${c.id}"><option ${c.status==="Pending"?"selected":""}>Pending</option><option ${c.status==="Reviewed"?"selected":""}>Reviewed</option><option ${c.status==="Resolved"?"selected":""}>Resolved</option></select></div>`).join(""):'<p class="muted">No claim requests yet.</p>';
+ claims.querySelectorAll("[data-claim-status]").forEach(el=>el.addEventListener("change",async()=>{const {error}=await supabase.from("claims").update({status:el.value}).eq("id",el.dataset.claimStatus);if(error)notify(error.message);}));
+}
+
+// Keep the original search and filter interactions.
+document.getElementById("search").addEventListener("input",renderItems);
+document.getElementById("typeFilter").addEventListener("change",renderItems);
+document.getElementById("categoryFilter").addEventListener("change",renderItems);
+supabase?.auth.onAuthStateChange(()=>{setTimeout(refreshSession,0);});
+if(configured){await refreshSession();}else{updateNav();renderItems();document.getElementById("itemsGrid").innerHTML='<div class="empty"><strong>Connect Supabase to activate FindIt</strong><br><span class="muted">Follow the README setup guide, then add your project URL and anon key.</span></div>';}
+
+// Inline handlers retained for the existing page layout.
+window.openReport=openReport;window.openModal=openModal;window.closeModal=closeModal;window.backdropClose=backdropClose;
+</script>
+</body>
+</html>
